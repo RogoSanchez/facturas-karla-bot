@@ -12,7 +12,6 @@ from pathlib import Path
 
 # Valores dummy para poder importar config sin .env
 os.environ.setdefault("BOT_TOKEN", "test-local")
-os.environ.setdefault("TARGET_GROUP_ID", "-1")
 
 from PIL import Image  # noqa: E402
 

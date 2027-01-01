@@ -11,10 +11,6 @@ services:
     envVars:
       - key: BOT_TOKEN
         sync: false
-      - key: SOURCE_GROUP_ID
-        sync: false
-      - key: TARGET_GROUP_ID
-        sync: false
       - key: OCR_LANGUAGES
         value: spa+eng
       - key: OCR_CONFIDENCE_THRESHOLD

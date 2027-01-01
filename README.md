@@ -1,13 +1,13 @@
 # Bot de Telegram para Facturas 🤖📄
 
-Bot que recibe fotos con múltiples facturas, detecta números de 8 dígitos mediante OCR, recorta cada factura y la envía a otro grupo de Telegram.
+Bot que recibe fotos con múltiples facturas, detecta números de 8 dígitos mediante OCR, recorta cada factura y te las devuelve como mensajes con el número en la descripción.
 
 ## Características
 
 - 🔍 **Detección OCR**: Usa Tesseract para leer texto en imágenes
 - 🔢 **Patrón 8 dígitos**: Busca números de factura típicos (8 dígitos consecutivos)
 - ✂️ **Recorte inteligente**: Si hay una sola factura envía la foto completa; si hay varias, recorta el marco de cada factura entera
-- 📤 **Reenvío automático**: Envía cada factura recortada al grupo destino
+- 📤 **Respuesta directa**: Devuelve cada factura recortada al mismo chat, con su número en la descripción
 - 📊 **Estadísticas**: Comando `/stats` para ver contadores
 - 🖼️ **Soporta fotos y documentos**: Funciona con imágenes enviadas como foto o como archivo
 
@@ -42,12 +42,8 @@ Descargar instalador de: https://github.com/UB-Mannheim/tesseract/wiki
 2. Crea un bot nuevo: `/newbot`
 3. Copia el token que te dé
 
-### 4. IDs de Grupos
-Para obtener el ID de un grupo:
-1. Añade el bot al grupo
-2. Envía un mensaje en el grupo
-3. Reenvía ese mensaje a [@userinfobot](https://t.me/userinfobot)
-4. Te responderá con el `Chat ID` (empieza por `-100`)
+### 4. Uso
+No necesitas grupos ni IDs: habla directamente con el bot en un chat privado y envíale la foto.
 
 ## Instalación
 
@@ -73,12 +69,6 @@ cp .env.example .env
 ```env
 # Token del bot (obligatorio)
 BOT_TOKEN=123456789:ABCdefGhIJKlmNoPQRsTUVwxyZ
-
-# Grupo donde se reciben fotos (opcional, 0 = cualquiera)
-SOURCE_GROUP_ID=-1001234567890
-
-# Grupo donde se envían facturas recortadas (obligatorio)
-TARGET_GROUP_ID=-1009876543210
 
 # Ruta a tesseract (solo si no está en PATH)
 # TESSERACT_PATH=/usr/bin/tesseract
@@ -106,7 +96,7 @@ source venv/bin/activate
 python main.py
 ```
 
-El bot estará escuchando. Envía fotos al grupo origen (o al bot en privado) y procesará las facturas.
+El bot estará escuchando. Envía una foto al bot en privado y te devolverá cada factura recortada con su número en la descripción.
 
 ## Despliegue en la nube
 
@@ -134,7 +124,7 @@ trabajo_maria/
 ├── bot/
 │   ├── __init__.py
 │   ├── handlers.py      # Handlers de Telegram
-│   └── forwarder.py     # Envío a grupo destino
+│   └── sender.py        # Envío de facturas recortadas al chat
 ├── ocr/
 │   ├── __init__.py
 │   └── processor.py     # Procesamiento OCR
@@ -161,10 +151,11 @@ tesseract --version
 tesseract --list-langs  # Debe mostrar spa y eng
 ```
 
-### El bot no responde en grupos
-- El bot debe ser **admin** en el grupo origen
-- Verifica que `SOURCE_GROUP_ID` sea correcto (incluye el `-100`)
-- Los bots no ven mensajes de otros bots por defecto
+### El bot no responde
+- Escríbele en un **chat privado** (busca `@facturasKarlaBot`) y envía la foto ahí
+- Si lo usas en un grupo, el bot debe ser **admin** o tener el modo privacidad desactivado
+  (`/setprivacy` en BotFather); los bots no ven mensajes de otros bots por defecto
+- Revisa los logs: debe aparecer `Recibida foto de ... bytes de chat ...`
 
 ### Facturas se recortan mal
 - Ajusta `CROP_PADDING` (más padding = recorte más grande)

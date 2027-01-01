@@ -14,8 +14,6 @@ class Config:
 
     # Telegram
     bot_token: str
-    source_group_id: int
-    target_group_id: int
 
     # OCR
     tesseract_path: str | None
@@ -34,12 +32,6 @@ class Config:
         if not bot_token:
             raise ValueError("BOT_TOKEN no está configurado en .env")
 
-        source_group_id = int(os.getenv("SOURCE_GROUP_ID", "0"))
-        target_group_id = int(os.getenv("TARGET_GROUP_ID", "0"))
-
-        if target_group_id == 0:
-            raise ValueError("TARGET_GROUP_ID no está configurado en .env")
-
         tesseract_path = os.getenv("TESSERACT_PATH") or None
         ocr_languages = os.getenv("OCR_LANGUAGES", "spa+eng")
         ocr_confidence_threshold = int(os.getenv("OCR_CONFIDENCE_THRESHOLD", "60"))
@@ -54,8 +46,6 @@ class Config:
 
         return cls(
             bot_token=bot_token,
-            source_group_id=source_group_id,
-            target_group_id=target_group_id,
             tesseract_path=tesseract_path,
             ocr_languages=ocr_languages,
             ocr_confidence_threshold=ocr_confidence_threshold,

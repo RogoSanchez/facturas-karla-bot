@@ -5,7 +5,7 @@ Crear un bot de Telegram que:
 1. Reciba fotos con múltiples facturas
 2. Use OCR para detectar números de 8 dígitos (números de factura)
 3. Recorte/separe cada factura individual
-4. Envíe cada factura recortada a otro grupo de Telegram
+4. Devuelva cada factura recortada como mensaje con su número en la descripción
 
 ## Arquitectura
 
@@ -13,13 +13,13 @@ Crear un bot de Telegram que:
 1. **Telegram Bot Handler** - Maneja mensajes, descarga fotos
 2. **OCR Processor** - Extrae texto y detecta números de 8 dígitos
 3. **Image Processor** - Recorta/separa facturas basado en detección
-4. **Forwarder** - Envía imágenes procesadas al grupo destino
+4. **Sender** - Devuelve las imágenes procesadas al chat con el número en la descripción
 
 ### Flujo de trabajo:
 ```
 Usuario envía foto → Bot descarga → OCR detecta números de 8 dígitos
                     → Image Processor recorta facturas
-                    → Bot envía cada recorte al grupo destino
+                    → Bot devuelve cada recorte al mismo chat con su número
 ```
 
 ## Dependencias necesarias:
@@ -38,7 +38,7 @@ trabajo_maria/
 ├── bot/
 │   ├── __init__.py
 │   ├── handlers.py        # Handlers de Telegram
-│   └── forwarder.py       # Envío a grupo destino
+│   └── sender.py          # Envío de recortes al chat
 ├── ocr/
 │   ├── __init__.py
 │   └── processor.py       # Procesamiento OCR
@@ -52,8 +52,6 @@ trabajo_maria/
 
 ## Configuración requerida (.env):
 - `BOT_TOKEN` - Token del bot de Telegram
-- `SOURCE_GROUP_ID` - ID del grupo donde se reciben fotos (opcional, puede ser privado)
-- `TARGET_GROUP_ID` - ID del grupo destino donde enviar facturas
 - `TESSERACT_PATH` - Ruta a tesseract (opcional, si no está en PATH)
 
 ## Detección de números de 8 dígitos:

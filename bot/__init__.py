@@ -1,5 +1,5 @@
 """Módulo del bot de Telegram."""
 from .handlers import setup_handlers
-from .forwarder import Forwarder
+from .sender import InvoiceSender
 
-__all__ = ["setup_handlers", "Forwarder"]
+__all__ = ["setup_handlers", "InvoiceSender"]

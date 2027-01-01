@@ -28,37 +28,15 @@ Archivos de despliegue ya incluidos en el proyecto:
 3. Copia el token (formato `123456789:ABCdef...`). Es un secreto: no lo compartas ni lo
    escribas en el chat.
 
-### 1.2 Añade el bot a los dos grupos
+### 1.2 Uso del bot
 
-1. Crea (o usa) el **grupo origen** (donde se envían las fotos) y el **grupo destino**
-   (donde se reciben las facturas recortadas).
-2. Añade el bot a ambos grupos.
-3. Hazlo **administrador en los dos grupos**. Es lo más fiable: si el bot no es admin,
-   Telegram puede ocultarle las fotos de los grupos (modo privacidad).
-
-### 1.3 Obtén los IDs de los grupos (`SOURCE_GROUP_ID` y `TARGET_GROUP_ID`)
-
-Los IDs de grupo empiezan por `-100`, por ejemplo `-1001234567890`.
-
-**Opción A (recomendada): script incluido.** Con el bot añadido a los grupos y sin ninguna
-instancia del bot ejecutándose:
-
-```bash
-./venv/bin/python obtener_ids.py TU_TOKEN
-```
-
-Envía `/start@NombreDeTuBot` en cada grupo (si el bot es admin, basta con añadirlo) y el
-script mostrará el chat y su ID. Pulsa `Ctrl+C` para salir.
-
-**Opción B:** añade [@RawDataBot](https://t.me/RawDataBot) o [@getidsbot](https://t.me/getidsbot)
-al grupo, mira el ID que publica y vuelve a expulsarlo.
+No hacen falta grupos ni IDs: escríbele en un **chat privado** a tu bot y envíale la foto.
+El bot te devolverá cada factura recortada con su número en la descripción. (En grupos
+también funciona, pero el bot debe ser administrador o tener la privacidad desactivada.)
 
 Anota:
 
 - `BOT_TOKEN`: el token de BotFather.
-- `SOURCE_GROUP_ID`: ID del grupo origen (si lo dejas en `0`, el bot acepta fotos de
-  cualquier chat donde esté).
-- `TARGET_GROUP_ID`: ID del grupo destino (obligatorio).
 
 ---
 
@@ -85,8 +63,6 @@ Railway construye directamente el `Dockerfile` y ejecuta el worker sin pedir pue
 
    ```bash
    railway variable set BOT_TOKEN=123456789:ABCdef...
-   railway variable set SOURCE_GROUP_ID=-1001234567890
-   railway variable set TARGET_GROUP_ID=-1009876543210
    ```
 
    Opcionales (ya tienen valores por defecto):
@@ -136,9 +112,8 @@ cuesta $25/mes.
 2. Pulsa **New → Blueprint**.
 3. Conecta GitHub si aún no lo has hecho y da acceso al repositorio
    `facturas-karla-bot`. Selecciónalo y deja la rama `main` y el archivo `render.yaml`.
-4. Render mostrará el recurso `bot-facturas` y te pedirá los valores de `BOT_TOKEN`,
-   `SOURCE_GROUP_ID` y `TARGET_GROUP_ID` (están como `sync: false`). Cópialos de tu archivo
-   `.env` local; no los pegues en ningún chat.
+4. Render mostrará el recurso `bot-facturas` y te pedirá el valor de `BOT_TOKEN`
+   (está como `sync: false`). Cópialo de tu archivo `.env` local; no lo pegues en ningún chat.
 5. Pulsa **Deploy Blueprint** y espera a que termine la construcción de la imagen Docker
    (unos minutos; instala Tesseract y OpenCV).
 6. En **Logs** del worker deben aparecer `Bot inicializado correctamente` e
@@ -165,7 +140,7 @@ cuesta $25/mes.
 
    ```bash
    cd "/home/rogo/Programming/Python/Trabajo Maria"
-   fly secrets set BOT_TOKEN=123456789:ABCdef... SOURCE_GROUP_ID=-1001234567890 TARGET_GROUP_ID=-1009876543210
+   fly secrets set BOT_TOKEN=123456789:ABCdef...
    ```
 
 4. Despliega y mira los logs:
@@ -188,9 +163,9 @@ Fly.io tiene plan gratuito limitado; revisa los precios actuales.
 ## 5. Comprobación final
 
 1. Abre un chat privado con el bot y envía `/start`: debe responder con la bienvenida.
-2. En el **grupo origen**, envía una foto con facturas.
-3. El bot responderá `🔄 Procesando facturas...` y luego el resumen; las facturas deben
-   llegar al **grupo destino**.
+2. Envía una foto con facturas en ese mismo chat privado.
+3. El bot responderá `🔄 Procesando facturas...`, luego te enviará cada factura recortada
+   con su número en la descripción y editará el estado con el resumen.
 4. Envía `/stats` para ver los contadores.
 5. Si algo falla, revisa los logs (`railway logs`, panel de Render o `fly logs`) y consulta
    la sección de problemas del `README.md`.
@@ -202,8 +177,7 @@ Fly.io tiene plan gratuito limitado; revisa los precios actuales.
 | Síntoma | Causa probable | Solución |
 |---|---|---|
 | `Conflict: terminated by other getUpdates request` | Hay otra instancia del bot corriendo con el mismo token (por ejemplo, `python main.py` en tu máquina) | Detén la otra instancia; solo puede haber una |
-| El bot no ve las fotos del grupo | No es administrador y tiene el modo privacidad activo | Hazlo administrador del grupo o desactiva la privacidad con `/setprivacy` en BotFather |
-| No puede enviar al grupo destino | El bot no está en ese grupo o el ID es incorrecto | Añádelo al grupo y verifica `TARGET_GROUP_ID` (empieza por `-100`) |
+| El bot no ve las fotos del grupo | No es administrador y tiene el modo privacidad activo | Úsalo en chat privado, o hazlo administrador del grupo / desactiva la privacidad con `/setprivacy` en BotFather |
 | El proceso se reinicia o muere con fotos grandes | Falta memoria (OOM) | Sube a 1 GB de RAM en la plataforma |
 | `BOT_TOKEN no está configurado` | Faltan variables en la plataforma | Configúralas en el panel y redeploy |
 | La imagen no compila por Tesseract | Plataforma que no usa el `Dockerfile` | Fuerza el builder Docker / selecciona `runtime: docker` |

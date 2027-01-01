@@ -10,7 +10,6 @@ from PIL import Image
 
 # Configurar entorno de pruebas antes de importar config
 os.environ.setdefault("BOT_TOKEN", "test-token")
-os.environ.setdefault("TARGET_GROUP_ID", "-1001")
 os.environ.setdefault("CROP_PADDING", "20")
 os.environ.setdefault("MIN_INVOICE_SIZE", "200x200")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
