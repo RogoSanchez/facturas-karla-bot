@@ -110,6 +110,30 @@ class TestOCRProcessor(unittest.TestCase):
 
         assert [d.number for d in detections] == ["11111111"]
 
+    def test_detect_invoices_prefers_variant_with_more_invoices(self):
+        # La variante original lee mal el texto de la interfaz "1599x899"
+        # como un falso número de factura; la preprocesada detecta las 3
+        # facturas reales y debe ganar aunque la original haya acertado antes.
+        false_positive = make_ocr_data([
+            {"text": "15994899", "left": 680, "top": 275, "width": 166, "height": 55, "conf": 65},
+        ])
+        real_invoices = make_ocr_data([
+            {"text": "10359226", "left": 259, "top": 411, "width": 102, "height": 24, "conf": 96},
+            {"text": "10355470", "left": 1150, "top": 480, "width": 133, "height": 24, "conf": 96},
+            {"text": "10354618", "left": 812, "top": 988, "width": 145, "height": 32, "conf": 96},
+        ])
+        image = Image.new("RGB", (800, 600), "white")
+
+        with patch(
+            "ocr.processor.pytesseract.image_to_data",
+            side_effect=[false_positive, real_invoices],
+        ):
+            detections = self.processor.detect_invoices(image)
+
+        assert sorted(d.number for d in detections) == [
+            "10354618", "10355470", "10359226",
+        ]
+
     def test_detect_invoices_retries_with_preprocessed_variant(self):
         empty = make_ocr_data([])
         data = make_ocr_data([

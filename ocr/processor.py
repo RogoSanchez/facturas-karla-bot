@@ -56,9 +56,13 @@ class OCRProcessor:
         """
         Detecta números de 8 dígitos en la imagen y retorna las regiones asociadas.
 
-        Prueba primero con la imagen original y, si no encuentra nada, va
-        probando versiones preprocesadas (más nítidas, umbral adaptativo,
-        CLAHE) para fotos con sombras, poco contraste o iluminación desigual.
+        Prueba la imagen original y varias versiones preprocesadas (más nítidas,
+        umbral adaptativo, CLAHE) para fotos con sombras, poco contraste o
+        iluminación desigual. Se queda con la variante que más facturas
+        detecta (desempatando por confianza), en lugar de quedarse con la
+        primera que devuelva algo: textos de la interfaz (tamaños, títulos de
+        ventana) pueden colarse como falso positivo en la imagen original y
+        ocultar las facturas reales si se corta ahí.
 
         Args:
             image: Imagen PIL a procesar
@@ -70,6 +74,10 @@ class OCRProcessor:
             # Tesseract espera imágenes RGB/L; convertir si hace falta
             if image.mode not in ("RGB", "L"):
                 image = image.convert("RGB")
+
+            best_detections: list[InvoiceDetection] = []
+            best_variant: Optional[str] = None
+            best_score: tuple[int, float] = (0, 0.0)
 
             for variant_name, variant_image, scale in self._build_ocr_variants(image):
                 try:
@@ -103,11 +111,30 @@ class OCRProcessor:
 
                 # Agrupar detecciones cercanas (pueden ser la misma factura)
                 grouped = self._group_nearby_detections(filtered)
+                score = (len(grouped), sum(d.confidence for d in grouped))
+                if score > best_score:
+                    best_score = score
+                    best_detections = grouped
+                    best_variant = variant_name
+                    logger.info(
+                        f"Detectadas {len(grouped)} facturas potenciales "
+                        f"(variante: {variant_name})"
+                    )
+
+                # Resultado claro (varias facturas con buena confianza o una
+                # sola con confianza muy alta): no hace falta seguir probando.
+                if (
+                    len(grouped) >= 2
+                    and min(d.confidence for d in grouped) >= 80
+                ) or any(d.confidence >= 90 for d in grouped):
+                    break
+
+            if best_detections:
                 logger.info(
-                    f"Detectadas {len(grouped)} facturas potenciales "
-                    f"(variante: {variant_name})"
+                    f"Usando variante '{best_variant}' con "
+                    f"{len(best_detections)} factura(s)"
                 )
-                return grouped
+                return best_detections
 
             logger.info("Detectadas 0 facturas potenciales")
             return []
