@@ -31,9 +31,19 @@ class InvoiceBotApp:
         logger.info("Inicializando bot...")
 
         # Crear aplicación
+        # Timeouts amplios: la conexión a la API de Telegram puede ser lenta
+        # y los valores por defecto (5 s) cortan el long polling.
         self.application = (
             Application.builder()
             .token(config.bot_token)
+            .connect_timeout(30)
+            .read_timeout(30)
+            .write_timeout(30)
+            .pool_timeout(30)
+            .get_updates_connect_timeout(30)
+            .get_updates_read_timeout(30)
+            .get_updates_write_timeout(30)
+            .get_updates_pool_timeout(30)
             .build()
         )
 
@@ -58,6 +68,7 @@ class InvoiceBotApp:
             allowed_updates=["message", "edited_message"],
             drop_pending_updates=True
         )
+        logger.info("Polling iniciado correctamente")
 
         # Esperar señal de apagado
         await self._shutdown_event.wait()
