@@ -1,0 +1,9 @@
+services:
+  bot:
+    build: .
+    image: bot-facturas:latest
+    container_name: bot-facturas
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TZ: Europe/Madrid

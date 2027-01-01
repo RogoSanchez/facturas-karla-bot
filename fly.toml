@@ -1,0 +1,29 @@
+# Configuración de Fly.io para el bot (worker sin puertos públicos)
+# Cambia "app" por un nombre único antes de desplegar.
+app = "bot-facturas-telegram"
+primary_region = "mad"
+kill_signal = "SIGTERM"
+kill_timeout = 30
+
+[build]
+  dockerfile = "Dockerfile"
+
+[processes]
+  worker = "python -u main.py"
+
+[env]
+  OCR_LANGUAGES = "spa+eng"
+  OCR_CONFIDENCE_THRESHOLD = "60"
+  CROP_PADDING = "20"
+  MIN_INVOICE_SIZE = "200x200"
+
+[[restart]]
+  policy = "always"
+  retries = 10
+  processes = ["worker"]
+
+[[vm]]
+  memory = "1gb"
+  cpus = 1
+  cpu_kind = "shared"
+  processes = ["worker"]

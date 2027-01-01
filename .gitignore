@@ -1,0 +1,47 @@
+# Entorno virtual
+venv/
+env/
+.venv/
+
+# Variables de entorno (contiene tokens)
+.env
+.env.local
+.env.*.local
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Archivos de debug/imagenes temporales
+debug/
+temp/
+tmp/
+*.jpg
+*.jpeg
+*.png
+*.pdf
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Distribución
+dist/
+build/
+*.egg-info/

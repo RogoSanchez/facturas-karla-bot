@@ -1,0 +1,43 @@
+# Entorno virtual y cachés
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Secretos (las variables se configuran en la plataforma)
+.env
+.env.*
+!.env.example
+
+# Imágenes de prueba y salidas locales
+*.jpg
+*.jpeg
+*.png
+*.pdf
+salida/
+debug/
+temp/
+tmp/
+logs/
+*.log
+
+# Documentación y configuración de despliegue
+DEPLOY.md
+README.md
+PLAN.md
+docker-compose.yml
+render.yaml
+fly.toml
+.railwayignore
+.railway/
+.git/
+.gitignore
+
+# Tests y scripts auxiliares
+tests/
+probar_local.py
+obtener_ids.py

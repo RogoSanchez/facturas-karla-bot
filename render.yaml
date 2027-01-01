@@ -1,0 +1,25 @@
+# Blueprint de Render para el bot (Background Worker con Docker)
+# Docs: https://render.com/docs/blueprint-spec
+services:
+  - type: worker
+    name: bot-facturas
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: 0.5c-512mb
+    region: frankfurt
+    autoDeployTrigger: commit
+    envVars:
+      - key: BOT_TOKEN
+        sync: false
+      - key: SOURCE_GROUP_ID
+        sync: false
+      - key: TARGET_GROUP_ID
+        sync: false
+      - key: OCR_LANGUAGES
+        value: spa+eng
+      - key: OCR_CONFIDENCE_THRESHOLD
+        value: "60"
+      - key: CROP_PADDING
+        value: "20"
+      - key: MIN_INVOICE_SIZE
+        value: 200x200
