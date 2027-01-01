@@ -124,31 +124,28 @@ actuales antes de desplegar.
 
 ## 3. Opción Render (Background Worker)
 
-Render necesita que el proyecto esté en un repositorio de GitHub porque su Blueprint lee
-`render.yaml` desde Git.
+El proyecto ya está subido al repositorio privado
+[`RogoSanchez/facturas-karla-bot`](https://github.com/RogoSanchez/facturas-karla-bot) y
+`render.yaml` está en la raíz. El worker usa el plan `0.5c-512mb`, que cuesta
+**$7/mes** (los Background Workers de Render no tienen plan gratuito; el plan `free` solo
+aplica a web services, Postgres y Key Value). Si necesitas más memoria, el plan `1c-2g`
+cuesta $25/mes.
 
-1. Crea un repositorio vacío en GitHub y sube el proyecto (`.gitignore` ya excluye `.env`,
-   `venv/` y las fotos):
+1. Entra en [Render](https://dashboard.render.com) con tu cuenta de GitHub (`RogoSanchez`)
+   y añade un método de pago en **Billing** si te lo pide.
+2. Pulsa **New → Blueprint**.
+3. Conecta GitHub si aún no lo has hecho y da acceso al repositorio
+   `facturas-karla-bot`. Selecciónalo y deja la rama `main` y el archivo `render.yaml`.
+4. Render mostrará el recurso `bot-facturas` y te pedirá los valores de `BOT_TOKEN`,
+   `SOURCE_GROUP_ID` y `TARGET_GROUP_ID` (están como `sync: false`). Cópialos de tu archivo
+   `.env` local; no los pegues en ningún chat.
+5. Pulsa **Deploy Blueprint** y espera a que termine la construcción de la imagen Docker
+   (unos minutos; instala Tesseract y OpenCV).
+6. En **Logs** del worker deben aparecer `Bot inicializado correctamente` e
+   `Iniciando polling...`. Si hay un error, revisa la tabla de problemas comunes.
 
-   ```bash
-   cd "/home/rogo/Programming/Python/Trabajo Maria"
-   git init
-   git add .
-   git commit -m "Bot de facturas preparado para desplegar"
-   git branch -M main
-   git remote add origin git@github.com:TU_USUARIO/bot-facturas.git
-   git push -u origin main
-   ```
-
-2. En [Render](https://dashboard.render.com): **New → Blueprint**, conecta el repositorio y
-   aplica. Render leerá `render.yaml` y te pedirá los valores de `BOT_TOKEN`,
-   `SOURCE_GROUP_ID` y `TARGET_GROUP_ID` (están marcados como `sync: false`).
-3. Confirma el plan del worker (`0.5c-512mb` en `render.yaml`; cámbialo si tu cuenta no lo
-   admite). Los **Background Workers de Render no tienen plan gratuito**.
-4. Revisa los logs en el panel: debe aparecer `Bot inicializado correctamente` e
-   `Iniciando polling...`.
-5. Si necesitas más memoria para fotos grandes, sube el plan (por ejemplo `1c-2g`) desde el
-   panel o editando `plan` en `render.yaml`.
+> Nota: también puedes usar la CLI de Render (`render login`, `render blueprints create`),
+> pero el flujo del panel es el más sencillo para la primera vez.
 
 ---
 
