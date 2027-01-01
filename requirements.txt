@@ -7,7 +7,7 @@ python-telegram-bot==22.8
 pytesseract==0.3.13
 
 # Procesamiento de imágenes
-opencv-python==4.14.0.94
+opencv-python-headless==4.14.0.94
 Pillow==12.3.0
 
 # Configuración

@@ -13,6 +13,7 @@ Archivos de despliegue ya incluidos en el proyecto:
 | `.railwayignore` | Evita subir archivos innecesarios con Railway CLI |
 | `render.yaml` | Blueprint de Render (Background Worker con Docker) |
 | `fly.toml` | Configuración de Fly.io (worker sin puertos públicos, 1 GB RAM) |
+| `start.sh` | Arranque para HOKAS: instala Tesseract, dependencias y lanza el bot |
 
 > **Importante:** en la nube las variables de entorno se configuran en el panel de cada
 > plataforma. **No subas nunca tu archivo `.env`** (ya está en `.gitignore` y `.dockerignore`).
@@ -40,7 +41,48 @@ Anota:
 
 ---
 
-## 2. Opción recomendada: Railway
+## 2. Opción HOKAS (gratis)
+
+[HOKAS](https://hokas.net) ofrece servidores gratuitos para bots con Python (0.3 vCPU,
+256 MB RAM, 512 MB disco, sin tarjeta). El plan gratuito no caduca, pero hay que ampliar el
+tiempo de vez en cuando completando una verificación desde el panel (**Uptime / Renew**).
+
+1. Regístrate en <https://hokas.net/sign-up> y pulsa **Deploy New Server**.
+2. Elige tipo **Python**, plan **Free**, ponle nombre (por ejemplo `bot-facturas`) y crea el
+   servidor. Espera a que pase de *Deploying* a *Running*.
+3. Abre el servidor y ve a la pestaña **GitHub**: conecta el repositorio
+   `https://github.com/RogoSanchez/facturas-karla-bot`, rama `main` (si el repo privado no
+   se puede conectar, súbelo como `.zip` desde **Files**; no contiene secretos).
+4. En **Settings → Environment Variables** añade:
+   - `BOT_TOKEN` = tu token de BotFather (cópialo de tu `.env`, no lo pegues en ningún chat)
+   - `PYTHONUNBUFFERED` = `1`
+   - `PYTHONDONTWRITEBYTECODE` = `1`
+   - Opcionales: `OCR_LANGUAGES=spa+eng`, `OCR_CONFIDENCE_THRESHOLD=60`,
+     `CROP_PADDING=20`, `MIN_INVOICE_SIZE=200x200`
+5. En **Startup Command** (pestaña Overview) escribe:
+
+   ```bash
+   bash start.sh
+   ```
+
+   `start.sh` instala Tesseract (con español e inglés) si falta, instala las dependencias de
+   `requirements.txt` y arranca el bot. Elige Python 3.14 al crear el servidor si te lo pide.
+6. Pulsa **Start** y abre la **Console**: deben aparecer `Bot inicializado correctamente` y
+   `Polling iniciado correctamente`. Si sale un error, revisa la tabla de problemas comunes.
+
+> **Importante:** antes de arrancar el bot en HOKAS, detén el servicio local para que no
+> haya dos instancias con el mismo token:
+>
+> ```bash
+> systemctl --user disable --now bot-facturas
+> ```
+
+> Si el contenedor se queda sin memoria con fotos muy grandes (límite de 256 MB en Free),
+> pasa al plan Starter ($1/mes, 1 GB de RAM).
+
+---
+
+## 3. Opción recomendada: Railway
 
 Railway construye directamente el `Dockerfile` y ejecuta el worker sin pedir puertos.
 
@@ -98,7 +140,7 @@ actuales antes de desplegar.
 
 ---
 
-## 3. Opción Render (Background Worker)
+## 4. Opción Render (Background Worker)
 
 El proyecto ya está subido al repositorio privado
 [`RogoSanchez/facturas-karla-bot`](https://github.com/RogoSanchez/facturas-karla-bot) y
@@ -124,7 +166,7 @@ cuesta $25/mes.
 
 ---
 
-## 4. Opción Fly.io
+## 5. Opción Fly.io
 
 1. Instala `flyctl` y entra:
 
@@ -160,7 +202,7 @@ Fly.io tiene plan gratuito limitado; revisa los precios actuales.
 
 ---
 
-## 5. Comprobación final
+## 6. Comprobación final
 
 1. Abre un chat privado con el bot y envía `/start`: debe responder con la bienvenida.
 2. Envía una foto con facturas en ese mismo chat privado.
@@ -172,7 +214,7 @@ Fly.io tiene plan gratuito limitado; revisa los precios actuales.
 
 ---
 
-## 6. Problemas comunes en la nube
+## 7. Problemas comunes en la nube
 
 | Síntoma | Causa probable | Solución |
 |---|---|---|
@@ -184,7 +226,7 @@ Fly.io tiene plan gratuito limitado; revisa los precios actuales.
 
 ---
 
-## 7. Probar la imagen en local (opcional)
+## 8. Probar la imagen en local (opcional)
 
 Con Docker instalado y un `.env` real creado a partir de `.env.example`:
 

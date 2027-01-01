@@ -100,9 +100,9 @@ El bot estará escuchando. Envía una foto al bot en privado y te devolverá cad
 
 ## Despliegue en la nube
 
-El proyecto incluye `Dockerfile`, `render.yaml`, `fly.toml` y `.railwayignore` para
-desplegarlo como worker en Railway, Render o Fly.io. Sigue la guía paso a paso en
-[`DEPLOY.md`](DEPLOY.md).
+El proyecto incluye `Dockerfile`, `start.sh`, `render.yaml`, `fly.toml` y `.railwayignore`
+para desplegarlo como worker en HOKAS (gratis), Railway, Render o Fly.io. Sigue la guía paso
+a paso en [`DEPLOY.md`](DEPLOY.md).
 
 ## Comandos del Bot
 

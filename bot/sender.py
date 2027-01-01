@@ -40,7 +40,7 @@ class InvoiceSender:
         """
         try:
             img_bytes = image_to_bytes(image, format="JPEG", quality=92)
-            caption = f"📄 Número de factura: {invoice_number}"
+            caption = f"{invoice_number}"
             filename = f"factura_{invoice_number}_{get_timestamp()}.jpg"
             reply_parameters = (
                 ReplyParameters(
